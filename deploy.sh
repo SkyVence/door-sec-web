@@ -39,3 +39,13 @@ if ! nginxSetup; then
     printf "Nginx setup failed! \n" >&2
     exit 1
 fi
+
+# Report the site address; in GitHub Actions it becomes the deployment URL.
+if ! fqdn="$(${SSH_CMD} "${DEPLOY_TARGET}" /usr/local/sbin/door-sec-renew-cert --print-fqdn)"; then
+    printf "Could not read the site address! \n" >&2
+    exit 1
+fi
+printf "Deployed to https://%s \n" "${fqdn}"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    printf "url=https://%s\n" "${fqdn}" >>"${GITHUB_OUTPUT}"
+fi

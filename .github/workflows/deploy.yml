@@ -11,6 +11,9 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
     env:
       DEVICE: ${{ vars.DEVICE }}
     steps:
@@ -39,4 +42,5 @@ jobs:
           ping: ${{ vars.DEVICE }}
 
       - name: Deploy
+        id: deploy
         run: ./deploy.sh
