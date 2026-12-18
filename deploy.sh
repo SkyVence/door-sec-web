@@ -6,14 +6,21 @@ readonly DEPLOY_TARGET="${SERVER_USER}@${SERVER_TAILNET}"
 # Tailscale SSH authenticates both ends over the tailnet, so no key or pinned
 # known_hosts is needed; just accept the host key on first connect.
 readonly SSH_CMD="ssh -o StrictHostKeyChecking=accept-new"
+# Site templates and setup scripts are staged here, then installed by
+# server/install-site.sh on the target.
+readonly STAGING_DIR="/opt/door-sec"
 
 copy() {
     rsync -avz -e "${SSH_CMD}" nginx.conf "${DEPLOY_TARGET}:/etc/nginx/" &&
-        rsync -avz -e "${SSH_CMD}" dist/ "${DEPLOY_TARGET}:/var/www/"
+        rsync -avz --delete -e "${SSH_CMD}" --rsync-path="mkdir -p ${STAGING_DIR} && rsync" \
+            nginx server "${DEPLOY_TARGET}:${STAGING_DIR}/" &&
+        rsync -avz --delete -e "${SSH_CMD}" --rsync-path="mkdir -p /var/www/door-sec && rsync" \
+            dist/ "${DEPLOY_TARGET}:/var/www/door-sec/"
 }
 
 nginxSetup() {
-    ${SSH_CMD} "${DEPLOY_TARGET}" "nginx -t && systemctl reload nginx"
+    ${SSH_CMD} "${DEPLOY_TARGET}" \
+        "bash ${STAGING_DIR}/server/install-site.sh ${STAGING_DIR} && nginx -t && systemctl reload nginx"
 }
 
 printf "Building... \n"
