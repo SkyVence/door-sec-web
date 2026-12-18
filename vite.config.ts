@@ -8,4 +8,8 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  server: {
+    // `pnpm api:dev` serves the API; in production nginx does this proxying.
+    proxy: { '/api': 'http://127.0.0.1:8787' },
+  },
 })

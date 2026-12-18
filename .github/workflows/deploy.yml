@@ -16,6 +16,9 @@ jobs:
       url: ${{ steps.deploy.outputs.url }}
     env:
       DEVICE: ${{ vars.DEVICE }}
+      # Bootstrap admin, only created if it does not exist on the server yet.
+      ADMIN_EMAIL: ${{ vars.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
     steps:
       - name: Check deployment target
         run: test -n "$DEVICE" || { echo "Set the GitHub Actions variable DEVICE to the target's Tailscale/MagicDNS name" >&2; exit 1; }

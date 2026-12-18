@@ -7,9 +7,18 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "api": "node --env-file-if-exists=.env api/src/index.ts",
+    "api:dev": "COOKIE_SECURE=false node --watch --env-file-if-exists=.env api/src/index.ts",
+    "api:sim": "node api/simulate-device.ts",
+    "broker": "docker compose up -d mosquitto",
+    "api:admin": "node --env-file-if-exists=.env api/src/index.ts admin",
+    "build:api": "rolldown api/src/index.ts --platform node --format esm --dir api/dist --entryFileNames index.mjs --chunkFileNames '[name]-[hash].mjs' --no-codeSplitting --cleanDir"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "mqtt": "^5.18.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -23,6 +32,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "^1.97.0",
+    "rolldown": "1.5.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.3"
   }

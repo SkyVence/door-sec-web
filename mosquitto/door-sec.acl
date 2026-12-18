@@ -1,0 +1,15 @@
+# The API sees and commands every reader.
+user door-sec-api
+topic readwrite doorsec/#
+
+# Each reader logs in with its device id as username and is confined to its own subtree,
+# so a compromised reader cannot impersonate another or read others' replies.
+pattern write doorsec/devices/%u/status
+pattern write doorsec/devices/%u/log
+pattern write doorsec/devices/%u/enroll/progress
+pattern write doorsec/devices/%u/enroll/result
+pattern write doorsec/devices/%u/access/request
+pattern read  doorsec/devices/%u/enroll/start
+pattern read  doorsec/devices/%u/enroll/cancel
+pattern read  doorsec/devices/%u/access/response
+pattern read  doorsec/devices/%u/fingerprint/delete

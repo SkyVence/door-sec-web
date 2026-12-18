@@ -1,0 +1,31 @@
+[Unit]
+Description=door-sec HTTP API and MQTT bridge
+After=network-online.target mosquitto.service
+Wants=network-online.target mosquitto.service
+
+[Service]
+# Installed by server/install-api.sh: a pinned Node.js in /opt/door-sec/node and
+# the bundled API (pnpm build:api) in /opt/door-sec/app.
+User=door-sec
+Group=door-sec
+WorkingDirectory=/opt/door-sec/app
+ExecStart=/opt/door-sec/node/bin/node /opt/door-sec/app/index.mjs
+Environment=NODE_ENV=production
+Environment=DB_PATH=/var/lib/door-sec/door-sec.db
+# MQTT_USERNAME / MQTT_PASSWORD (generated on first deploy), plus any overrides.
+EnvironmentFile=/etc/door-sec/api.env
+Restart=on-failure
+RestartSec=3
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/door-sec
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target
