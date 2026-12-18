@@ -3,14 +3,17 @@
 readonly SERVER_TAILNET="${DEVICE:?Set the GitHub Actions variable DEVICE to the tailnet device name}"
 readonly SERVER_USER="root"
 readonly DEPLOY_TARGET="${SERVER_USER}@${SERVER_TAILNET}"
+# Tailscale SSH authenticates both ends over the tailnet, so no key or pinned
+# known_hosts is needed; just accept the host key on first connect.
+readonly SSH_CMD="ssh -o StrictHostKeyChecking=accept-new"
 
 copy() {
-    rsync -avz nginx.conf "${DEPLOY_TARGET}:/etc/nginx/" &&
-        rsync -avz dist/ "${DEPLOY_TARGET}:/var/www/"
+    rsync -avz -e "${SSH_CMD}" nginx.conf "${DEPLOY_TARGET}:/etc/nginx/" &&
+        rsync -avz -e "${SSH_CMD}" dist/ "${DEPLOY_TARGET}:/var/www/"
 }
 
 nginxSetup() {
-    ssh "${DEPLOY_TARGET}" "nginx -t && systemctl reload nginx"
+    ${SSH_CMD} "${DEPLOY_TARGET}" "nginx -t && systemctl reload nginx"
 }
 
 printf "Building... \n"

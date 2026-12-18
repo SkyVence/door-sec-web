@@ -39,19 +39,4 @@ jobs:
           ping: ${{ vars.DEVICE }}
 
       - name: Deploy
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          set -euo pipefail
-          test -n "$SSH_PRIVATE_KEY" || { echo "Set the DEPLOY_SSH_KEY repository secret" >&2; exit 1; }
-          test -n "$SSH_KNOWN_HOSTS" || { echo "Set DEPLOY_KNOWN_HOSTS to the pinned SSH host key for DEVICE" >&2; exit 1; }
-
-          install -m 700 -d "$HOME/.ssh"
-          trap 'rm -f "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"' EXIT
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
-          chmod 600 "$HOME/.ssh/id_ed25519"
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-          chmod 600 "$HOME/.ssh/known_hosts"
-
-          ./deploy.sh
+        run: ./deploy.sh
